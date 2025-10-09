@@ -505,7 +505,7 @@ def mirrorAxes(h, axes, flow=True):
     return h
 
 
-def disableAxisFlow(ax):
+def disableAxisFlow(ax, overflow=False, underflow=False):
     if isinstance(ax, hist.axis.Integer):
         args = [ax.edges[0], ax.edges[-1]]
     elif isinstance(ax, hist.axis.Regular):
@@ -516,11 +516,25 @@ def disableAxisFlow(ax):
     return type(ax)(
         *args,
         name=ax.name,
-        overflow=False,
-        underflow=False,
+        overflow=overflow,
+        underflow=underflow,
         circular=ax.traits.circular,
     )
+def enableAxisFlow(ax, overflow=True, underflow=True):
+    if isinstance(ax, hist.axis.Integer):
+        args = [ax.edges[0], ax.edges[-1]]
+    elif isinstance(ax, hist.axis.Regular):
+        args = [ax.size, ax.edges[0], ax.edges[-1]]
+    else:
+        args = [ax.edges]
 
+    return type(ax)(
+        *args,
+        name=ax.name,
+        overflow=overflow,
+        underflow=underflow,
+        circular=ax.traits.circular,
+    )
 
 def disableFlow(h, axis_name):
     # axes_name can be either string or a list of strings with the axis name(s) to disable the flow
