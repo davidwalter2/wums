@@ -287,6 +287,20 @@ class BandFilledHandler:
 
 
 class DoubleBandHandler(HandlerPatch):
+    def __init__(
+        self,
+        outer_color="grey",
+        outer_alpha=0.5,
+        inner_color="grey",
+        inner_alpha=0.5,
+        **kwargs,
+    ):
+        super().__init__(**kwargs)
+        self.outer_color = outer_color
+        self.outer_alpha = outer_alpha
+        self.inner_color = inner_color
+        self.inner_alpha = inner_alpha
+
     def create_artists(
         self,
         legend,
@@ -307,8 +321,8 @@ class DoubleBandHandler(HandlerPatch):
                 [xdescent + width, ydescent + height],
                 [xdescent, ydescent + height],
             ],
-            color=orig_handle.get_facecolor(),
-            alpha=orig_handle.get_alpha(),
+            color=getattr(orig_handle, "outer_color", self.outer_color),
+            alpha=getattr(orig_handle, "outer_alpha", self.outer_alpha),
         )
         # Create the inner polygon (narrower)
         margin = 0.25 * width
@@ -319,8 +333,8 @@ class DoubleBandHandler(HandlerPatch):
                 [xdescent + width - margin, ydescent + height],
                 [xdescent + margin, ydescent + height],
             ],
-            color=orig_handle.get_facecolor(),
-            alpha=orig_handle.get_alpha(),
+            color=getattr(orig_handle, "inner_color", self.inner_color),
+            alpha=getattr(orig_handle, "inner_alpha", self.inner_alpha),
         )
         line = Line2D(
             [xdescent + width / 2, xdescent + width / 2],
