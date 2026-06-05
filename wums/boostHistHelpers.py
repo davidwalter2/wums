@@ -526,9 +526,15 @@ def enableAxisFlow(ax):
 def setAxisFlow(ax, under=None, over=None):
     # over/under modifies the overflow or underflow, 'None' to leave it unchanged
     if isinstance(ax, hist.axis.Integer):
-        args = [ax.edges[0], ax.edges[-1]]
+        args = [int(ax.edges[0]), int(ax.edges[-1])]
     elif isinstance(ax, hist.axis.Regular):
         args = [ax.size, ax.edges[0], ax.edges[-1]]
+    elif type(ax) == hist.axis.StrCategory:
+        return type(ax)(
+            [a for a in ax],
+            name=ax.name,
+            overflow=over if over is not None else ax.traits.overflow,
+        )
     else:
         args = [ax.edges]
 
