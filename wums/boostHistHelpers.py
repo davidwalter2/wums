@@ -525,12 +525,16 @@ def enableAxisFlow(ax):
 
 def setAxisFlow(ax, under=None, over=None):
     # over/under modifies the overflow or underflow, 'None' to leave it unchanged
+    edges = ax.edges
+    if isinstance(ax.edges, np.ndarray):
+        edges = edges.tolist()
+
     if isinstance(ax, hist.axis.Integer):
-        args = [ax.edges[0], ax.edges[-1]]
+        args = [int(edges[0]), int(edges[-1])]
     elif isinstance(ax, hist.axis.Regular):
-        args = [ax.size, ax.edges[0], ax.edges[-1]]
+        args = [ax.size, edges[0], edges[-1]]
     else:
-        args = [ax.edges]
+        args = [edges]
 
     return type(ax)(
         *args,
