@@ -193,7 +193,20 @@ def write_logfile(
                 logf.write(f"{k}: {v}\n")
 
 
-def write_indexfile(outpath, template_dir="Templates", indexname="index.php"):
+def write_indexfile(
+    outpath, template_dir="Templates", indexname="index.php", write_index=False
+):
+    """Copy the plot-browser index.php into outpath.
+
+    Off by default: where the web server has a directory index of its own (e.g.
+    an .htaccess DirectoryIndex pointing at one shared script) a per-folder copy
+    is redundant, and if it takes precedence it freezes that folder on whatever
+    style was current when the plots were made.  Pass write_index=True to write
+    one anyway.
+    """
+    if not write_index:
+        logger.debug(f"Skipping {indexname} in {outpath}")
+        return
     with pkg_resources.files("wums").joinpath(f"{template_dir}/{indexname}").open("rb") as src:
         with open(f"{outpath}/index.php", "wb") as dst:
             shutil.copyfileobj(src, dst)
@@ -206,8 +219,9 @@ def write_index_and_log(
     analysis_meta_info={},
     args={},
     wd=f"{pathlib.Path(__file__).parent}/../",
+    write_index=False,
 ):
-    write_indexfile(outpath, template_dir)
+    write_indexfile(outpath, template_dir, write_index=write_index)
     write_logfile(outpath, logname, args, analysis_meta_info)
 
 def write_lz4_pkl_output(
